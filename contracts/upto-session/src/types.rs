@@ -211,6 +211,10 @@ pub struct SessionRecoverability {
     pub recipient: Option<Address>,
     pub asset: Option<Address>,
     pub refundable_amount: i128,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CommitmentDomainMetadata {
     pub response_version: u32,
     pub interface_version: u32,
@@ -235,6 +239,10 @@ pub struct AssetSolvency {
     pub balance: i128,
     pub liability: i128,
     pub surplus: i128,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SessionStatusResponse {
     pub exists: bool,
     pub status: SessionStatus,
@@ -254,4 +262,52 @@ pub enum BatchSessionStatus {
 pub struct BatchSessionResult {
     pub session_id: BytesN<32>,
     pub status: BatchSessionStatus,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SessionPage {
+    pub response_version: u32,
+    pub sessions: Vec<Session>,
+    pub next_cursor: u64,
+    pub complete: bool,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SessionAgeDistribution {
+    pub response_version: u32,
+    pub open_count: u32,
+    pub buckets: Vec<u32>,
+    pub as_of_ledger: u32,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SettlementVolumeAggregate {
+    pub response_version: u32,
+    pub asset: Option<Address>,
+    pub buyer: Option<Address>,
+    pub seller: Option<Address>,
+    pub settled_sessions: u32,
+    pub volume: i128,
+    pub as_of_ledger: u32,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EventVersionNegotiation {
+    pub response_version: u32,
+    pub event_schema_version: u32,
+    pub min_supported_version: u32,
+    pub max_supported_version: u32,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TerminalReasonRecord {
+    pub session_id: BytesN<32>,
+    pub status: SessionStatus,
+    pub finalized_ledger: Option<u32>,
+    pub reason_code: u32,
 }

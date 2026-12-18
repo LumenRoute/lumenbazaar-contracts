@@ -25,6 +25,8 @@ pub enum DataKey {
     NextSessionSequence,
     // Persistent, one per session (open and finalized).
     Session(BytesN<32>),
+    // Persistent append-only session index used by bounded discovery queries.
+    SessionIndex(u64),
     // Instance.
     StorageLayoutVersion,
     // Instance, one per configured asset.
@@ -531,6 +533,18 @@ pub fn write_session(env: &Env, session: &Session) {
         .persistent()
         .set(&DataKey::Session(session.id.clone()), session);
     extend_session_and_liability_ttl(env, session);
+}
+
+pub fn write_session_index(env: &Env, sequence: u64, session_id: &BytesN<32>) {
+    let key = DataKey::SessionIndex(sequence);
+    env.storage().persistent().set(&key, session_id);
+    env.storage()
+        .persistent()
+        .extend_ttl(&key, DEFAULT_TTL_THRESHOLD, TTL_EXTENSION_AMOUNT);
+}
+
+pub fn read_session_index(env: &Env, sequence: u64) -> Option<BytesN<32>> {
+    env.storage().persistent().get(&DataKey::SessionIndex(sequence))
 }
 
 pub fn extend_session_and_liability_ttl(env: &Env, session: &Session) {
